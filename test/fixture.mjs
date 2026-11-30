@@ -6,6 +6,7 @@ const childProcess = require('node:child_process');
 const digest = `sha256:${'a'.repeat(64)}`;
 const commit = 'b'.repeat(40);
 const published = new Set();
+let tokenRequests = 0;
 const record = (event) => appendFileSync(process.env.TEST_LOG, JSON.stringify(event) + '\n');
 
 globalThis.fetch = async (input, options = {}) => {
@@ -14,6 +15,10 @@ globalThis.fetch = async (input, options = {}) => {
     return Response.json({ tag_name: 'v0.6.0' });
   }
   if (url.pathname === '/token') {
+    tokenRequests++;
+    if ((process.env.TEST_REGISTRY === 'epipe-once' && tokenRequests === 2) || process.env.TEST_REGISTRY === 'epipe-all') {
+      throw new TypeError('fetch failed', { cause: Object.assign(new Error('write EPIPE'), { code: 'EPIPE' }) });
+    }
     if (process.env.TEST_REGISTRY === 'network') throw new Error('network unavailable');
     if (process.env.TEST_REGISTRY === 'auth') return new Response(null, { status: 401 });
     return Response.json({ token: 'registry-test-token' });

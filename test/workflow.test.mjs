@@ -58,7 +58,15 @@ test('an OCI image descriptor is rejected before publication', () => {
   assert.ok(calls.every((c) => c.command !== 'docker' || c.args[0] !== 'push'));
 });
 
-for (const mode of ['auth', 'network', 'manifest-auth', 'manifest-network']) {
+test('a transient EPIPE during the registry check is retried before publishing the version tag', () => {
+  const { result, calls } = run('epipe-once');
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(calls.filter((c) => c.command === 'docker' && c.args[0] === 'push').map((c) => c.args[1]), [
+    'ghcr.io/sky-zhang01/basalt:latest', 'ghcr.io/sky-zhang01/basalt:v0.6.0',
+  ]);
+});
+
+for (const mode of ['auth', 'network', 'epipe-all', 'manifest-auth', 'manifest-network']) {
   test(`a registry ${mode} error fails without building`, () => {
     const { result, calls } = run(mode);
     assert.notEqual(result.status, 0);
