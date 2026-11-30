@@ -29,7 +29,13 @@ function run(command, args, options = {}) {
   return (result.stdout || '').trim();
 }
 async function request(url, options = {}) {
-  return fetch(url, { ...options, redirect: 'error', signal: AbortSignal.timeout(30000) });
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await fetch(url, { ...options, redirect: 'error', signal: AbortSignal.timeout(30000) });
+    } catch (error) {
+      if (error.cause?.code !== 'EPIPE' || attempt === 2) throw error;
+    }
+  }
 }
 async function registryToken(authenticated) {
   const url = new URL('https://ghcr.io/token');
