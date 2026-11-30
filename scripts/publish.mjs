@@ -29,14 +29,11 @@ function run(command, args, options = {}) {
   return (result.stdout || '').trim();
 }
 async function request(url, options = {}) {
-  const headers = new Headers(options.headers);
-  // The synchronous build can leave pooled sockets idle for many minutes.
-  headers.set('connection', 'close');
   for (let attempt = 0; ; attempt++) {
     try {
-      return await fetch(url, { ...options, headers, redirect: 'error', signal: AbortSignal.timeout(30000) });
+      return await fetch(url, { ...options, redirect: 'error', signal: AbortSignal.timeout(30000) });
     } catch (error) {
-      if (error.cause?.code !== 'EPIPE' || attempt === 2) throw error;
+      if (attempt === 2) throw error;
     }
   }
 }

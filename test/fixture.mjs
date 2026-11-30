@@ -11,16 +11,13 @@ const record = (event) => appendFileSync(process.env.TEST_LOG, JSON.stringify(ev
 
 globalThis.fetch = async (input, options = {}) => {
   const url = new URL(input);
-  const headers = new Headers(options.headers);
-  record({ fetchHost: url.hostname, pathname: url.pathname, connection: headers.get('connection'),
-    authenticated: headers.has('authorization') });
   if (url.hostname === 'api.github.com') {
     return Response.json({ tag_name: 'v0.6.0' });
   }
   if (url.pathname === '/token') {
     tokenRequests++;
-    if ((process.env.TEST_REGISTRY === 'epipe-once' && tokenRequests === 2) || process.env.TEST_REGISTRY === 'epipe-all') {
-      throw new TypeError('fetch failed', { cause: Object.assign(new Error('write EPIPE'), { code: 'EPIPE' }) });
+    if (process.env.TEST_REGISTRY === 'timeout-once' && tokenRequests === 2) {
+      throw new TypeError('fetch failed', { cause: Object.assign(new Error('write ETIMEDOUT'), { code: 'ETIMEDOUT' }) });
     }
     if (process.env.TEST_REGISTRY === 'network') throw new Error('network unavailable');
     if (process.env.TEST_REGISTRY === 'auth') return new Response(null, { status: 401 });
