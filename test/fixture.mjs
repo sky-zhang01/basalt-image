@@ -16,8 +16,8 @@ globalThis.fetch = async (input, options = {}) => {
   }
   if (url.pathname === '/token') {
     tokenRequests++;
-    if ((process.env.TEST_REGISTRY === 'epipe-once' && tokenRequests === 2) || process.env.TEST_REGISTRY === 'epipe-all') {
-      throw new TypeError('fetch failed', { cause: Object.assign(new Error('write EPIPE'), { code: 'EPIPE' }) });
+    if (process.env.TEST_REGISTRY === 'timeout-once' && tokenRequests === 2) {
+      throw new TypeError('fetch failed', { cause: Object.assign(new Error('write ETIMEDOUT'), { code: 'ETIMEDOUT' }) });
     }
     if (process.env.TEST_REGISTRY === 'network') throw new Error('network unavailable');
     if (process.env.TEST_REGISTRY === 'auth') return new Response(null, { status: 401 });

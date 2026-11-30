@@ -33,7 +33,7 @@ async function request(url, options = {}) {
     try {
       return await fetch(url, { ...options, redirect: 'error', signal: AbortSignal.timeout(30000) });
     } catch (error) {
-      if (error.cause?.code !== 'EPIPE' || attempt === 2) throw error;
+      if (attempt === 2) throw error;
     }
   }
 }
