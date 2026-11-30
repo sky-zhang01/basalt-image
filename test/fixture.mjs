@@ -11,6 +11,9 @@ const record = (event) => appendFileSync(process.env.TEST_LOG, JSON.stringify(ev
 
 globalThis.fetch = async (input, options = {}) => {
   const url = new URL(input);
+  const headers = new Headers(options.headers);
+  record({ fetchHost: url.hostname, pathname: url.pathname, connection: headers.get('connection'),
+    authenticated: headers.has('authorization') });
   if (url.hostname === 'api.github.com') {
     return Response.json({ tag_name: 'v0.6.0' });
   }

@@ -51,6 +51,20 @@ test('an existing release skips build and push', () => {
   assert.ok(calls.every((c) => c.command !== 'docker'));
 });
 
+test('publication requests do not keep connections idle during the build', () => {
+  const { result, calls } = run('missing');
+  assert.equal(result.status, 0, result.stderr);
+  const requests = calls.filter((c) => c.fetchHost);
+  assert.ok(requests.some((c) => c.fetchHost === 'api.github.com'));
+  assert.ok(requests.some((c) => c.fetchHost === 'ghcr.io'));
+  assert.ok(requests.every((c) => c.connection === 'close'));
+  assert.ok(requests.find((c) => c.fetchHost === 'api.github.com').authenticated);
+  const tokenRequests = requests.filter((c) => c.fetchHost === 'ghcr.io' && c.pathname === '/token');
+  assert.ok(tokenRequests.some((c) => c.authenticated));
+  assert.ok(tokenRequests.some((c) => !c.authenticated));
+  assert.ok(requests.filter((c) => c.pathname.includes('/manifests/')).every((c) => c.authenticated));
+});
+
 test('an OCI image descriptor is rejected before publication', () => {
   const { result, calls } = run('oci');
   assert.notEqual(result.status, 0);
