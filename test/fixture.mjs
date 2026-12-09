@@ -45,6 +45,19 @@ childProcess.spawnSync = (command, args, options = {}) => {
   }
   if (command === 'git' && args.includes('rev-parse')) return { status: 0, stdout: `${commit}\n` };
   if (command === 'docker' && args[0] === 'push') published.add(args[1].split(':').at(-1));
+  if (command === 'docker' && args[0] === 'run') {
+    const outcomes = {
+      ok: { status: 0, stdout: `${JSON.stringify({ status: 'ok', reason: 'accepted', flags_listed: 144, flags_checked: 6, models: 2 })}\n` },
+      rejected: { status: 1, stdout: `${JSON.stringify({ status: 'key-rejected', reason: 'models[0] own words: --parallel is not an engine flag' })}\n` },
+      'no-flags': { status: 1, stdout: `${JSON.stringify({ status: 'no-flag-table', reason: 'basalt does not list its flags (--list-flags): rebuild the engine' })}\n` },
+      unparsable: { status: 1, stdout: `${JSON.stringify({ status: 'sample-unparsable', reason: 'sample.json: not valid JSON: Expecting value' })}\n` },
+      crash: { status: 1, stdout: '', stderr: 'Traceback (most recent call last):\nImportError: no such module\n' },
+      garbled: { status: 0, stdout: 'accepted\n' },
+      'ok-but-failed': { status: 1, stdout: `${JSON.stringify({ status: 'ok', reason: 'accepted' })}\n` },
+      timeout: { status: null, error: Object.assign(new Error('spawnSync docker ETIMEDOUT'), { code: 'ETIMEDOUT' }) },
+    };
+    return { stderr: '', ...outcomes[process.env.TEST_CHECK || 'ok'] };
+  }
   if (command === 'docker' && args[0] === 'image' && args[1] === 'inspect') {
     return { status: 0, stdout: args.at(-1).includes('Descriptor')
       ? JSON.stringify({ mediaType: process.env.TEST_REGISTRY === 'oci'
