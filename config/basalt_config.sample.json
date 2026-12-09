@@ -1,0 +1,30 @@
+{
+  "version": 2,
+  "server": {
+    "host": "0.0.0.0",
+    "port": 8080,
+    "image-remote-only": true,
+    "allowed-host": ["example.invalid"]
+  },
+  "engine": {
+    "max-context": 8192
+  },
+  "models": [
+    {
+      "model": "models/own-flags.basalt",
+      "alias": "own-flags",
+      "vision": "off",
+      "max-running": 2,
+      "kv": "int8",
+      "max-context": 16384,
+      "spec": 2,
+      "diag-tier-ram": 1024,
+      "vram-reserve-mib": 512
+    },
+    {
+      "model": "models/shared-flags.basalt",
+      "alias": "shared-flags",
+      "vision": "0"
+    }
+  ]
+}
